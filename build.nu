@@ -94,7 +94,14 @@ def main [
             error make { msg: $"($entry.name) does not match the manifest: ($got) vs ($entry.meta.sha256)" }
         }
     }
-    print $"venue (ansi green)staged(ansi reset)  bundle ← fluxen ($fluxen_tag), (($manifest.files | columns | length)) files verified → ($venue)"
+    # THE PAGE IS THE HOST'S (fluxen ADR-0045/0046; prism ADR-0059 §1). The release's index.html is a
+    # zero-config default that cannot report where the page stands; the venue's own page does. Staged
+    # AFTER the manifest check, which verified the release — this file is prism's, not the bundle's.
+    let paged = (^cp ($src | path join "prism/deploy/index.html") ($dist | path join "index.html") | complete)
+    if $paged.exit_code != 0 {
+        error make { msg: $"the venue page would not stage: ($paged.stderr | str trim)" }
+    }
+    print $"venue (ansi green)staged(ansi reset)  bundle ← fluxen ($fluxen_tag), (($manifest.files | columns | length)) files verified, page ← prism/deploy → ($venue)"
 
     for name in $names {
         let target = ($root | path join "target" $name)

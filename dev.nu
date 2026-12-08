@@ -44,12 +44,27 @@ def main [] {
     wait-door $"http://($mem)/graph/1"
     print $"k10r   (ansi green)up(ansi reset)  ($mem)  log ($store_log)"
 
+    # THE PAGE IS THE HOST'S (fluxen ADR-0045/0046; prism ADR-0059 §1): the release assembly gives the
+    # trunk dist the manifest the image's bundle carries, and prism's own page replaces the zero-config
+    # default — so host mode and container mode serve the same page. `--no-build` reads the dist that
+    # `trunk build` in fluxen/crates/ui_leptos already wrote.
+    let assets = ($env.FILE_PWD | path join "run/assets")
+    ^rm -rf $assets
+    let assembled = (^python3 ($root | path join "fluxen/scripts/ui_dist.py") --no-build --out $assets | complete)
+    if $assembled.exit_code != 0 {
+        error make { msg: $"the renderer bundle would not assemble: ($assembled.stderr | str trim)" }
+    }
+    let paged = (^cp ($root | path join "prism/deploy/index.html") ($assets | path join "index.html") | complete)
+    if $paged.exit_code != 0 {
+        error make { msg: $"the venue page would not stage: ($paged.stderr | str trim)" }
+    }
+
     let child = ((stack-env) | merge {
         PRISM_ADDR: $venue
         PRISM_DATA: ($env.HOME | path join ".local/share/prism")
         PRISM_IDENTITY: "open"
-        # The bundle the UI build writes.
-        PRISM_ASSETS: ($root | path join "fluxen/crates/ui_leptos/dist")
+        # The bundle and the venue's page, as the image ships them.
+        PRISM_ASSETS: $assets
         # THE PAGE FRAME (prism ADR-0019): navigation and the regions islands draw into. A file,
         # because a frame is data and its owner is the operator — and because the application that
         # answers `ui:connect` can only draw its OWN surface, never the page it shares with others.
