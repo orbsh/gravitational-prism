@@ -11,7 +11,7 @@ Per-repo PLANs own their own phases (`~/world/<repo>/docs/PLAN.md`) and each ADR
 | gravity | `50b00b6` | its own PLAN's chain (2.5 → 2.6 → 3 → 4.5 → 5). None of it blocks the venue |
 | effector | `f02f859` | its own PLAN: 5, 6, and the container backend of 7 |
 | induction | `457b5e0` | nothing blocking |
-| fluxen | `4a2f3d1` | `forget()` is still a retry stub; nothing blocking prism |
+| fluxen | `14ae3c1` | `forget()` is still a retry stub; nothing blocking prism |
 | aura | `dc9c85f` | its own PLAN's unchecked phases (4.20 residue, 6, 7/8 wiring); no pressure on the stack |
 
 ## Order

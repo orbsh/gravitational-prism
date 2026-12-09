@@ -65,7 +65,7 @@ def main [
     ^rm -rf $venue
     mkdir $venue
     let dist = ($venue | path join "dist")
-    let fluxen_tag = ($env.FLUXEN_TAG? | default "v0.3.3")
+    let fluxen_tag = ($env.FLUXEN_TAG? | default "v0.3.9")
     let tarball_url = $"https://github.com/orbsh/fluxen/releases/download/($fluxen_tag)/fluxen-ui-($fluxen_tag).tar.gz"
     let tarball = ($venue | path join "fluxen-ui.tar.gz")
     let fetched = (^curl -fL --http1.1 --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 20 -o $tarball $tarball_url | complete)
