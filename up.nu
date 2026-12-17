@@ -40,6 +40,11 @@ def main [
     wait-door $"http://($mem.host):($mem.port)/graph/1"
     print $"k10r   (ansi green)up(ansi reset)  ($mem.host):($mem.port)  volume ($K10R_NAME)-data"
 
+    # A guest runs inside the prism container and inherits its environment; `0.0.0.0:8765` is a
+    # listener, not a destination, so PRISM_VENUE_URL must name an origin the guest can reach
+    # (prism's boot check refuses to guess). Override for a deployment whose nodes live elsewhere.
+    let venue_url = ($env.PRISM_VENUE_URL? | default "http://127.0.0.1:8765")
+
     # A venue that boots first just fails its first tool call, so the store's door
     # decides when this one starts.
     ^podman rm -f $PRISM_NAME | complete | ignore
@@ -48,6 +53,7 @@ def main [
         "-p" $"($venue.host):($venue.port):8765"
         "--env-file" (stack-env-file)
         "-e" "PRISM_ADDR=0.0.0.0:8765"
+        "-e" $"PRISM_VENUE_URL=($venue_url)"
         "-e" "PRISM_DATA=/data"
         "-e" "PRISM_IDENTITY=open"
         "-e" $"GRAVITY_STORE_URL=http://($K10R_NAME):7760"
